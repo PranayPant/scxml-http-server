@@ -2,15 +2,17 @@
 # ---------------------------------------------------------------------------
 # scxml_http_engine — HTTP engine for the scxml-orchestrator runtime.
 #
-# Multi-stage build:
-#   Stage 1 (builder): fetch deps (falling back to the git dependency for
-#                      scxml-orchestrator when the sibling path is absent),
-#                      compile, and assemble a self-contained Mix release.
-#   Stage 2 (runtime): minimal runtime image hosting only the release.
+# Build context: scxml-workspace/ (parent of both scxml-http-server and
+#                scxml-orchestrator) so the local orchestrator path dep
+#                resolves without falling back to GitHub.
 #
-# Usage:
-#   docker build -t scxml-http-engine .
-#   docker run --rm -p 4000:4000 -e SCXML_HTTP_ENGINE_PORT=4000 scxml-http-engine
+# Multi-stage build:
+#   Stage 1 (builder): fetch deps, compile, and assemble a Mix release.
+#   Stage 2 (dev):     hot-reload target with Docker Compose Watch.
+#   Stage 3 (runtime): minimal runtime image hosting only the release.
+#
+# Usage (docker-compose sets context correctly):
+#   docker compose up --watch
 #
 # Endpoint:  GET  /healthz  (liveness)
 # ---------------------------------------------------------------------------
@@ -24,8 +26,8 @@ WORKDIR /app
 RUN chown scxml_engine:scxml_engine /app
 USER scxml_engine
 
-# The builder needs the OS toolchain: git (to resolve the :scxml_orchestrator
-# git dependency) and build-essential (in case a transitive dep compiles NIFs /
+# The builder needs the OS toolchain: git (for any transitive deps that
+# need it) and build-essential (in case a transitive dep compiles NIFs /
 # native code). Install as root before switching users.
 USER root
 RUN apt-get update && \
@@ -37,17 +39,21 @@ USER scxml_engine
 RUN mix local.hex --force && \
     mix local.rebar --force
 
-# Fetch deps first (layer-cached on mix.exs/mix.lock changes).
-# The git fallback for :scxml_orchestrator is deliberate: `../scxml-orchestrator`
-# is outside the build context, so Mix resolves the git dependency here.
-COPY --chown=scxml_engine:scxml_engine mix.exs mix.lock ./
+# Copy the local scxml-orchestrator sibling so mix deps.get resolves
+# the path: "../scxml-orchestrator" dependency (relative to /app)
+# instead of falling back to GitHub.
+COPY --chown=scxml_engine:scxml_engine scxml-orchestrator /scxml-orchestrator
+
+# Copy the server's mix.exs and mix.lock, then fetch deps.
+# The local orchestrator path is now available at /scxml-orchestrator.
+COPY --chown=scxml_engine:scxml_engine scxml-http-server/mix.exs scxml-http-server/mix.lock ./
 RUN mix deps.get --only prod
 RUN mix deps.compile
 
 # Copy the remaining project sources and config.
-COPY --chown=scxml_engine:scxml_engine lib ./lib
-COPY --chown=scxml_engine:scxml_engine config ./config
-COPY --chown=scxml_engine:scxml_engine .formatter.exs ./.formatter.exs
+COPY --chown=scxml_engine:scxml_engine scxml-http-server/lib ./lib
+COPY --chown=scxml_engine:scxml_engine scxml-http-server/config ./config
+COPY --chown=scxml_engine:scxml_engine scxml-http-server/.formatter.exs ./.formatter.exs
 
 # Build the release (MIX_ENV=prod).
 ENV MIX_ENV=prod

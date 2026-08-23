@@ -25,3 +25,6 @@ erl_crash.dump
 # Ignore package tarball (built via "mix hex.build").
 scxml_http_engine-*.tar
 
+# Terminal capture from `docker compose logs -f otel-collector` (debug artifact).
+/server.log
+
