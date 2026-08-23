@@ -1,3 +1,11 @@
+# NOTE: Build context is now scxml-workspace/ (one level up).
+
+# The workspace-level .dockerignore (../.dockerignore) handles broader
+
+# exclusions. This file still applies within the scxml-http-server/
+
+# subdirectory of the build context.
+
 # Build artifacts
 
 \_build/

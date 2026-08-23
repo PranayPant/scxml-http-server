@@ -69,13 +69,21 @@ processors:
     timeout: 5s
 
 exporters:
-  # Human-readable stream of the collected spans (one line per span) so a
+  # Human-readable stream of the collected spans so a
   # `docker compose logs -f otel-collector` shows the live flow.
+  #
+  # verbosity:
+  #   basic    — one line per span, drops attributes/timings (too lossy)
+  #   normal   — concise per-span block, keeps name/kind/timings/attributes
+  #              (recommended for dev; ~60% fewer lines than detailed)
+  #   detailed — full multi-line dump incl. repeated resource/scope headers
+  #              (the noisier default; only useful when diagnosing inner
+  #              span fields rarely seen in normal mode)
   debug:
-    verbosity: basic
-  # Jaeger all-in-one accepts OTLP/HTTP on :4318.
+    verbosity: normal
+  # Jaeger all-in-one accepts OTLP/gRPC on :4317 (exposed in docker-compose.yml).
   otlp/jaeger:
-    endpoint: http://jaeger:4318
+    endpoint: jaeger:4317
     tls:
       insecure: true
 

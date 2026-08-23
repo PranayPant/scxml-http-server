@@ -60,7 +60,7 @@ defmodule ScxmlHttpEngine.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:scxml_orchestrator, github: "PranayPant/scxml-orchestrator", tag: "v0.0.3"},
+      orchestrator_dep(),
       {:jason, "~> 1.4"},
       {:bandit, "~> 1.12"},
       {:open_api_spex, "~> 3.19"},
@@ -76,5 +76,17 @@ defmodule ScxmlHttpEngine.MixProject do
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:styler, "~> 1.12", only: [:dev, :test], runtime: false}
     ]
+  end
+
+  # Dynamically resolve scxml_orchestrator: use local path when available,
+  # fall back to GitHub. Set USE_GIT_DEPS=true to force remote fetch.
+  defp orchestrator_dep do
+    local_path = "../scxml-orchestrator"
+
+    if File.dir?(local_path) and System.get_env("USE_GIT_DEPS") != "true" do
+      {:scxml_orchestrator, path: local_path, override: true}
+    else
+      {:scxml_orchestrator, github: "PranayPant/scxml-orchestrator", tag: "v0.0.3"}
+    end
   end
 end
