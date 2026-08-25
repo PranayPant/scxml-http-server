@@ -28,7 +28,7 @@ defmodule ScxmlHttpEngine.TestSupport do
   @spec unique_document() :: String.t()
   def unique_document do
     unique_id = "unique_#{System.unique_integer([:positive])}"
-    String.replace(document(), "\"name\": \"traffic_light\"", "\"name\": \"#{unique_id}\"")
+    String.replace(document(), ~s("name": "traffic_light"), "\"name\": \"#{unique_id}\"")
   end
 
   @doc """
