@@ -106,13 +106,14 @@ defmodule ScxmlHttpEngine.RouterTest do
 
     test "starts an instance from a stored graph, returning 201" do
       # Store the graph first. Use a unique instance_id so the store call does
-      # not register under the shared "test_traffic" registry key; the graph is
-      # stored under the document id ("test_traffic") regardless.
+      # not register under the shared "traffic_light" registry key; the graph
+      # is stored under the document id ("traffic_light" — the parser-derived
+      # id from the fixture's `name`) regardless.
       store_id = TestSupport.unique_id("store")
       _store = call(:post, "/statecharts", Jason.encode!(%{document: TestSupport.document(), instance_id: store_id}))
 
       new_id = TestSupport.unique_id("start")
-      body = Jason.encode!(%{graph_id: "test_traffic", instance_id: new_id})
+      body = Jason.encode!(%{graph_id: "traffic_light", instance_id: new_id})
       conn = call(:post, "/instances", body)
 
       assert conn.status == 201
