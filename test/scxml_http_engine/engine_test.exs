@@ -24,7 +24,7 @@ defmodule ScxmlHttpEngine.EngineTest do
 
     test "resolves the instance id from the pid when none is given" do
       # A unique document id avoids colliding in the unique-key registry with
-      # tests that share the default "test_traffic" fixture id.
+      # tests that share the default "traffic_light" fixture id.
       assert {:ok, snapshot} = Engine.register_and_start(TestSupport.unique_document(), nil)
       assert is_binary(snapshot.instance_id)
       assert snapshot.configuration == ["red"]
@@ -37,11 +37,12 @@ defmodule ScxmlHttpEngine.EngineTest do
 
   describe "start_instance/3" do
     test "starts an instance against a previously stored graph", %{instance_id: instance_id} do
-      # register_and_start stores the document's graph under its id ("test_traffic").
+      # register_and_start stores the document's graph under its id
+      # ("traffic_light" — the parser-derived id from the fixture's `name`).
       {:ok, _} = Engine.register_and_start(TestSupport.document(), instance_id)
       new_id = TestSupport.unique_id("restart")
 
-      assert {:ok, snapshot} = Engine.start_instance("test_traffic", new_id, %{})
+      assert {:ok, snapshot} = Engine.start_instance("traffic_light", new_id, %{})
       assert snapshot.instance_id == new_id
       assert snapshot.done == false
       assert snapshot.configuration == ["red"]

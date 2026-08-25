@@ -9,6 +9,7 @@ defmodule ScxmlHttpEngine.MixProject do
       start_permanent: Mix.env() == :prod,
       elixirc_paths: elixirc_paths(Mix.env()),
       test_coverage: [summary: [threshold: 100], ignore_modules: ignored_modules()],
+      aliases: aliases(),
       releases: releases(),
       deps: deps()
     ]
@@ -88,5 +89,12 @@ defmodule ScxmlHttpEngine.MixProject do
     else
       {:scxml_orchestrator, github: "PranayPant/scxml-orchestrator", tag: "v0.0.3"}
     end
+  end
+
+  # Exclude `:e2e`-tagged tests from the default `mix test` so the slow,
+  # real-listener smoke tests can't slow down the fast unit/contract run.
+  # Run them explicitly with `mix test --only e2e`.
+  defp aliases do
+    [test: ["test --exclude e2e"]]
   end
 end

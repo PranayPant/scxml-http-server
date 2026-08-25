@@ -56,3 +56,13 @@ jobs:
 
       - name: Coverage (100% threshold from mix.exs)
         run: mix test --cover
+
+      # Guard against developers updating `schemas.ex` without regenerating the
+      # committed `openapi.json` that the browser client typechecks against.
+      # Reproduce the exact release command (default env + --start-app=false) so
+      # the checked-in file always matches what gets published, and fail if it
+      # has silently drifted.
+      - name: Verify OpenAPI schema is up to date
+        run: |
+          mix openapi.spec.json --spec ScxmlHttpEngine.OpenApi.ApiSpec --filename openapi.json --start-app=false
+          git diff --exit-code openapi.json || (echo "openapi.json is stale! Run 'mix openapi.spec.json --spec ScxmlHttpEngine.OpenApi.ApiSpec --filename openapi.json --start-app=false' locally and commit the change." && exit 1)
